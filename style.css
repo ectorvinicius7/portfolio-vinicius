@@ -607,6 +607,9 @@ body {
     width: 60px;
     margin-bottom: 15px;
     filter: grayscale(1) opacity(0.7);
+    transform: scale(var(--escala-icone, 1));
+    transform-origin: center;
+    transition: transform 120ms ease-out;
 }
 
 .tecnologia-card span {
@@ -621,6 +624,10 @@ body {
 
     .modal-captura-ampliada[open] img {
         animation: none;
+    }
+
+    .tecnologia-card img {
+        transition: none;
     }
 }
 

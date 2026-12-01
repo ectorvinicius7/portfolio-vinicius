@@ -387,6 +387,30 @@
             }
         });
 
+        const mousePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mousePointer.matches && !reducedMotion.matches) {
+            document.querySelectorAll('.tecnologia-card').forEach((card) => {
+                const icone = card.querySelector('img');
+                const raioInteracao = 90;
+
+                card.addEventListener('pointermove', (event) => {
+                    const limites = icone.getBoundingClientRect();
+                    const centroX = limites.left + limites.width / 2;
+                    const centroY = limites.top + limites.height / 2;
+                    const distancia = Math.hypot(event.clientX - centroX, event.clientY - centroY);
+                    const proximidade = Math.max(0, 1 - distancia / raioInteracao);
+                    const escala = 1 + proximidade * 0.26;
+
+                    icone.style.setProperty('--escala-icone', escala.toFixed(3));
+                });
+
+                card.addEventListener('pointerleave', () => {
+                    icone.style.setProperty('--escala-icone', '1');
+                });
+            });
+        }
+
         function enviarWhats(event) {
             event.preventDefault();
 
