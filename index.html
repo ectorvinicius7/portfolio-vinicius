@@ -36,7 +36,7 @@
             </div>
 
             <div class="foto-container">
-                <img src="img/vinicius.img.PNG" class="foto-perfil" id="fotoPerfil">
+                <img src="img/vinicius.img.jpg" class="foto-perfil" id="fotoPerfil">
             </div>
         </div>
     </main>
@@ -88,12 +88,11 @@
             <h2 class="projetos-titulo">Meus Projetos</h2>
 
             <div class="projetos-caixa">
-                <div class="projetos-card">
-
-                    <a href="https://github.com/ectorvinicius7/instagram_auto_dm" target="_blank">
-                        <img src="img/capa-projeto-instagram-auto-dm.jpg" alt="Projeto Instagram Auto DM"
-                            class="projetos-imagem">
-                    </a>
+                <div class="projetos-card" role="button" tabindex="0" aria-haspopup="dialog"
+                    data-project-id="instagram-auto-dm"
+                    data-project-url="https://github.com/ectorvinicius7/instagram_auto_dm">
+                    <img src="img/img-insta-auto-dm/capa-projeto-insta-auto-dm.jpg" alt="Projeto Instagram Auto DM"
+                        class="projetos-imagem">
 
                     <div class="caixa-textos-projeto">
                         <h3 class="info-projetos">Instagram Auto DM</h3>
@@ -101,10 +100,9 @@
                             Automação de mensagens privadas no Instagram utilizando Python, Flask e Webhooks da Meta.
                         </p>
                     </div>
-
                 </div>
 
-                <div class="projetos-card">
+                <div class="projetos-card" role="button" tabindex="0" aria-haspopup="dialog">
                     <img src="./img/3919975f3dac8628047ecb23632a9841-vetor-de-simbolo-de-ponto-de-interrogacao.webp"
                         alt="projeto 2" class="projetos-imagem">
                     <div class="caixa-textos-projeto">
@@ -113,7 +111,7 @@
                     </div>
                 </div>
 
-                <div class="projetos-card">
+                <div class="projetos-card" role="button" tabindex="0" aria-haspopup="dialog">
                     <img src="./img/3919975f3dac8628047ecb23632a9841-vetor-de-simbolo-de-ponto-de-interrogacao.webp"
                         alt="projeto 3" class="projetos-imagem">
                     <div class="caixa-textos-projeto">
@@ -125,6 +123,61 @@
 
         </div>
     </section>
+
+    <dialog class="modal-projeto" id="modalProjeto" aria-labelledby="modalProjetoTitulo">
+        <button class="modal-projeto-fechar" type="button" aria-label="Fechar detalhes do projeto">&times;</button>
+        <img class="modal-projeto-imagem" id="modalProjetoImagem" alt="">
+        <div class="modal-projeto-conteudo">
+            <h2 id="modalProjetoTitulo"></h2>
+            <p id="modalProjetoDescricao"></p>
+            <div class="modal-projeto-detalhes" id="modalProjetoDetalhes" hidden>
+                <section class="modal-projeto-secao" aria-labelledby="modalProjetoGaleriaTitulo">
+                    <h3 id="modalProjetoGaleriaTitulo">Capturas do sistema</h3>
+                    <div class="modal-projeto-galeria" id="modalProjetoGaleria" role="list"
+                        aria-label="Capturas do projeto"></div>
+                    <p class="modal-projeto-galeria-vazia" id="modalProjetoGaleriaVazia" hidden>
+                        Os prints reais do sistema serão adicionados aqui.
+                    </p>
+                </section>
+                <section class="modal-projeto-secao">
+                    <h3>Sobre o projeto</h3>
+                    <p id="modalProjetoSobre"></p>
+                </section>
+                <section class="modal-projeto-secao">
+                    <h3>Funcionalidades</h3>
+                    <ul id="modalProjetoFuncionalidades"></ul>
+                </section>
+                <section class="modal-projeto-secao">
+                    <h3>Tecnologias</h3>
+                    <ul class="modal-projeto-tecnologias" id="modalProjetoTecnologias"></ul>
+                </section>
+                <section class="modal-projeto-secao">
+                    <h3>Desafios e aprendizados</h3>
+                    <p id="modalProjetoAprendizados"></p>
+                </section>
+                <section class="modal-projeto-secao" id="modalProjetoLinksSecao">
+                    <h3>Repositório do projeto</h3>
+                    <div class="modal-projeto-links">
+                        <a class="modal-projeto-link modal-projeto-link-github" id="modalProjetoGithub"
+                            aria-label="Acessar repositório do projeto no GitHub" target="_blank"
+                            rel="noopener noreferrer" hidden>
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg"
+                                alt="">
+                        </a>
+                        <a class="modal-projeto-link" id="modalProjetoDemo" target="_blank"
+                            rel="noopener noreferrer" hidden>Demonstração online</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="modal-captura-ampliada" id="modalCapturaAmpliada" aria-label="Captura ampliada">
+        <button class="modal-captura-ampliada-fechar" type="button" aria-label="Fechar imagem ampliada">
+            &times;
+        </button>
+        <img id="modalCapturaAmpliadaImagem" alt="">
+    </dialog>
 
     <section id="contatos" class="contatos">
         <div class="container">
@@ -167,6 +220,173 @@
     </section>
 
     <script>
+        const modalProjeto = document.getElementById('modalProjeto');
+        const modalProjetoImagem = document.getElementById('modalProjetoImagem');
+        const modalCapturaAmpliada = document.getElementById('modalCapturaAmpliada');
+        const modalCapturaAmpliadaImagem = document.getElementById('modalCapturaAmpliadaImagem');
+        const modalProjetoTitulo = document.getElementById('modalProjetoTitulo');
+        const modalProjetoDescricao = document.getElementById('modalProjetoDescricao');
+        const modalProjetoDetalhes = document.getElementById('modalProjetoDetalhes');
+        const modalProjetoGaleria = document.getElementById('modalProjetoGaleria');
+        const modalProjetoGaleriaVazia = document.getElementById('modalProjetoGaleriaVazia');
+        const modalProjetoSobre = document.getElementById('modalProjetoSobre');
+        const modalProjetoFuncionalidades = document.getElementById('modalProjetoFuncionalidades');
+        const modalProjetoTecnologias = document.getElementById('modalProjetoTecnologias');
+        const modalProjetoAprendizados = document.getElementById('modalProjetoAprendizados');
+        const modalProjetoGithub = document.getElementById('modalProjetoGithub');
+        const modalProjetoDemo = document.getElementById('modalProjetoDemo');
+        const modalProjetoLinksSecao = document.getElementById('modalProjetoLinksSecao');
+        let cardProjetoAtivo;
+        let imagemCapturaAtiva;
+
+        const detalhesProjetos = {
+            'instagram-auto-dm': {
+                sobre: 'Automatiza o atendimento no Instagram ao responder, por mensagem privada, comentários que contenham palavras-chave configuradas. Isso reduz o trabalho manual e ajuda a direcionar usuários para produtos.',
+                funcionalidades: [
+                    'Recebe notificações de comentários por webhook da Meta.',
+                    'Permite configurar palavras-chave e respostas para cada publicação.',
+                    'Publica uma resposta escolhida entre as frases configuradas.',
+                    'Envia uma mensagem privada com o link do produto e, opcionalmente, o link de um grupo do WhatsApp.',
+                    'Registra comentários processados no PostgreSQL para evitar duplicidades.',
+                    'Oferece um painel administrativo com login para gerenciar publicações e configurações.'
+                ],
+                tecnologias: ['Python', 'Flask', 'PostgreSQL', 'API do Instagram (Meta)', 'Webhooks', 'Gunicorn', 'Render'],
+                aprendizados: 'Integração com a API oficial do Instagram e webhooks, criação de endpoints e painel administrativo, persistência de dados e prevenção de processamento duplicado, além de configuração e publicação de uma aplicação em produção.',
+                capturas: [
+                    { src: 'img/img-insta-auto-dm/WhatsApp Image 2026-12-01 at 00.23.11.jpeg', alt: 'Tela de login do painel administrativo' },
+                    { src: 'img/img-insta-auto-dm/WhatsApp Image 2026-12-01 at 00.23.10.jpeg', alt: 'Painel administrativo com configurações e publicações cadastradas' },
+                    { src: 'img/img-insta-auto-dm/WhatsApp Image 2026-12-01 at 00.23.11 (1).jpeg', alt: 'Resposta pública automática a um comentário no Instagram' },
+                    { src: 'img/img-insta-auto-dm/WhatsApp Image 2026-12-01 at 00.23.12.jpeg', alt: 'Mensagem privada automática com links do produto e do WhatsApp' },
+                    { src: 'img/img-insta-auto-dm/WhatsApp Image 2026-12-01 at 00.21.40 (1).jpeg', alt: 'Notificações do Instagram após o processamento dos comentários' }
+                ],
+                github: '',
+                demo: ''
+            }
+        };
+
+        function ampliarCaptura(imagem) {
+            imagemCapturaAtiva = imagem;
+            modalCapturaAmpliadaImagem.src = imagem.src;
+            modalCapturaAmpliadaImagem.alt = imagem.alt;
+            modalCapturaAmpliada.showModal();
+        }
+
+        function abrirModalProjeto(card) {
+            const imagem = card.querySelector('.projetos-imagem');
+            const detalhes = detalhesProjetos[card.dataset.projectId];
+            cardProjetoAtivo = card;
+            modalProjetoImagem.src = imagem.src;
+            modalProjetoImagem.alt = imagem.alt;
+            modalProjetoTitulo.textContent = card.querySelector('.info-projetos').textContent;
+            modalProjetoDescricao.textContent = card.querySelector('.paragrafo-projetos').textContent;
+
+            modalProjetoDetalhes.hidden = !detalhes;
+            if (detalhes) {
+                modalProjetoSobre.textContent = detalhes.sobre;
+                modalProjetoAprendizados.textContent = detalhes.aprendizados;
+                modalProjetoFuncionalidades.replaceChildren(...detalhes.funcionalidades.map((funcionalidade) => {
+                    const item = document.createElement('li');
+                    item.textContent = funcionalidade;
+                    return item;
+                }));
+                modalProjetoTecnologias.replaceChildren(...detalhes.tecnologias.map((tecnologia) => {
+                    const item = document.createElement('li');
+                    item.textContent = tecnologia;
+                    return item;
+                }));
+                modalProjetoGaleria.replaceChildren(...detalhes.capturas.map((captura) => {
+                    const cartao = document.createElement('figure');
+                    cartao.className = 'modal-projeto-captura';
+                    cartao.setAttribute('role', 'listitem');
+
+                    const imagemCaptura = document.createElement('img');
+                    imagemCaptura.src = captura.src;
+                    imagemCaptura.alt = captura.alt;
+                    imagemCaptura.tabIndex = 0;
+                    imagemCaptura.setAttribute('role', 'button');
+                    imagemCaptura.setAttribute('aria-label', `Ampliar captura: ${captura.alt}`);
+                    imagemCaptura.addEventListener('click', () => ampliarCaptura(imagemCaptura));
+                    imagemCaptura.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            ampliarCaptura(imagemCaptura);
+                        }
+                    });
+                    cartao.appendChild(imagemCaptura);
+
+                    const legenda = document.createElement('figcaption');
+                    legenda.textContent = captura.alt;
+                    cartao.appendChild(legenda);
+
+                    return cartao;
+                }));
+                modalProjetoGaleria.hidden = !detalhes.capturas.length;
+                modalProjetoGaleriaVazia.hidden = Boolean(detalhes.capturas.length);
+
+                const urlGithub = detalhes.github || card.dataset.projectUrl;
+                modalProjetoGithub.hidden = !urlGithub;
+                if (urlGithub) {
+                    modalProjetoGithub.href = urlGithub;
+                }
+                modalProjetoDemo.hidden = !detalhes.demo;
+                if (detalhes.demo) {
+                    modalProjetoDemo.href = detalhes.demo;
+                }
+                modalProjetoLinksSecao.hidden = modalProjetoGithub.hidden && modalProjetoDemo.hidden;
+            }
+
+            modalProjeto.showModal();
+        }
+
+        document.querySelector('.modal-captura-ampliada-fechar').addEventListener('click', () => {
+            modalCapturaAmpliada.close();
+        });
+
+        modalCapturaAmpliada.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                modalCapturaAmpliada.close();
+            }
+        });
+
+        modalCapturaAmpliada.addEventListener('click', (event) => {
+            if (event.target === modalCapturaAmpliada) {
+                modalCapturaAmpliada.close();
+            }
+        });
+
+        modalCapturaAmpliada.addEventListener('close', () => {
+            if (imagemCapturaAtiva) {
+                imagemCapturaAtiva.focus();
+            }
+        });
+
+        document.querySelectorAll('.projetos-card').forEach((card) => {
+            card.addEventListener('click', () => abrirModalProjeto(card));
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    abrirModalProjeto(card);
+                }
+            });
+        });
+
+        document.querySelector('.modal-projeto-fechar').addEventListener('click', () => {
+            modalProjeto.close();
+        });
+
+        modalProjeto.addEventListener('click', (event) => {
+            if (event.target === modalProjeto) {
+                modalProjeto.close();
+            }
+        });
+
+        modalProjeto.addEventListener('close', () => {
+            if (cardProjetoAtivo) {
+                cardProjetoAtivo.focus();
+            }
+        });
+
         function enviarWhats(event) {
             event.preventDefault();
 
