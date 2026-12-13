@@ -102,18 +102,25 @@
                     </div>
                 </div>
 
-                <div class="projetos-card" role="button" tabindex="0" aria-haspopup="dialog">
-                    <img src="./img/3919975f3dac8628047ecb23632a9841-vetor-de-simbolo-de-ponto-de-interrogacao.webp"
-                        alt="projeto 2" class="projetos-imagem">
+                <div class="projetos-card" role="button" tabindex="0" aria-haspopup="dialog"
+                    data-project-id="live-clips"
+                    data-project-url="https://github.com/ectorvinicius7/live_clips">
+
+                    <img src="img/live-clips/capa-live-clips.jpeg"
+                        alt="Projeto Live Clips" class="projetos-imagem">
+
                     <div class="caixa-textos-projeto">
-                        <h3 class="info-projetos">Título</h3>
-                        <p class="paragrafo-projetos">Sub-Título</p>
+                        <h3 class="info-projetos">Live Clips</h3>
+                        <p class="paragrafo-projetos">
+                            Plataforma para transformar vídeos em clipes curtos com análise por IA.
+                        </p>
                     </div>
                 </div>
 
                 <div class="projetos-card" role="button" tabindex="0" aria-haspopup="dialog">
                     <img src="./img/3919975f3dac8628047ecb23632a9841-vetor-de-simbolo-de-ponto-de-interrogacao.webp"
                         alt="projeto 3" class="projetos-imagem">
+
                     <div class="caixa-textos-projeto">
                         <h3 class="info-projetos">Título</h3>
                         <p class="paragrafo-projetos">Sub-Título</p>
@@ -209,10 +216,6 @@
                     <a href="mailto:ectorvinicius07@gmail.com" target="_blank">
                         <img src="https://img.icons8.com/ios/50/gmail--v1.png" alt="Gmail">
                     </a>
-
-                    <a href="https://www.instagram.com/e_vinicius7/" target="_blank">
-                        <img src="https://img.icons8.com/material-outlined/50/instagram-new--v1.png" alt="Instagram">
-                    </a>
                 </div>
             </div>
 
@@ -239,6 +242,7 @@
         let cardProjetoAtivo;
         let imagemCapturaAtiva;
 
+        
         const detalhesProjetos = {
             'instagram-auto-dm': {
                 sobre: 'Automatiza o atendimento no Instagram ao responder, por mensagem privada, comentários que contenham palavras-chave configuradas. Isso reduz o trabalho manual e ajuda a direcionar usuários para produtos.',
@@ -261,14 +265,54 @@
                 ],
                 github: '',
                 demo: ''
+            },
+
+            'live-clips': {
+                sobre: 'Plataforma web que transforma vídeos em clipes curtos, automatizando todo o processo, da transcrição à renderização dos cortes.',
+                funcionalidades: [
+                    'Envio de vídeos pelo painel administrativo.',
+                    'Acompanhamento do progresso das etapas de processamento.',
+                    'Transcrição e análise do conteúdo utilizando inteligência artificial.',
+                    'Identificação automática dos melhores trechos para corte.',
+                    'Geração e visualização dos clipes finais.'
+                ],
+                tecnologias: ['Python', 'Flask', 'Gemini API', 'FFmpeg', 'Celery', 'Redis'],
+                aprendizados: 'Um dos principais desafios foi implementar o processamento de vídeos sem bloquear a aplicação. Para isso, foram integradas tarefas em segundo plano com Celery e Redis, além da análise de conteúdo com inteligência artificial. O projeto proporcionou experiência prática com processamento de mídia, integração de APIs e execução de tarefas assíncronas.',
+                capturas: [
+                    { src: 'img/live-clips/01-tela-login.png.png', alt: 'Tela de login do painel' },
+                    { src: 'img/live-clips/02-tela-cadastro.png.png', alt: 'Tela de cadastro' },
+                    { src: 'img/live-clips/03-enviando-arquivo.png.png', alt: 'Envio de vídeo para análise' },
+                    { src: 'img/live-clips/04-etapas-registradas.png.png', alt: 'Etapas do processamento' },
+                    { src: 'img/live-clips/05-transcricao.jpeg.jpeg', alt: 'Transcrição do vídeo' },
+                    { src: 'img/live-clips/06-gerando-cortes.png.png', alt: 'Geração dos cortes' },
+                    { src: 'img/live-clips/07-cortes-processados.png.png', alt: 'Cortes processados' }
+                ],
+                github: 'https://github.com/ectorvinicius7/live_clips',
+                demo: ''
             }
         };
+
+
+        
 
         function ampliarCaptura(imagem) {
             imagemCapturaAtiva = imagem;
             modalCapturaAmpliadaImagem.src = imagem.src;
             modalCapturaAmpliadaImagem.alt = imagem.alt;
             modalCapturaAmpliada.showModal();
+        }
+
+        function navegarCaptura(direcao) {
+            const capturas = [...modalProjetoGaleria.querySelectorAll('img')];
+            const indiceAtual = capturas.indexOf(imagemCapturaAtiva);
+            if (indiceAtual === -1 || capturas.length < 2) {
+                return;
+            }
+
+            const proximaCaptura = capturas[(indiceAtual + direcao + capturas.length) % capturas.length];
+            imagemCapturaAtiva = proximaCaptura;
+            modalCapturaAmpliadaImagem.src = proximaCaptura.src;
+            modalCapturaAmpliadaImagem.alt = proximaCaptura.alt;
         }
 
         function abrirModalProjeto(card) {
@@ -343,6 +387,12 @@
         });
 
         modalCapturaAmpliada.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                navegarCaptura(event.key === 'ArrowRight' ? 1 : -1);
+                return;
+            }
+
             if (event.key === 'Escape') {
                 event.preventDefault();
                 modalCapturaAmpliada.close();
