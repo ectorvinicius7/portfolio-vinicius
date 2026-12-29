@@ -363,6 +363,7 @@ body {
     border: 0;
     background: transparent;
     overflow: hidden;
+    touch-action: pan-y pinch-zoom;
 }
 
 .modal-captura-ampliada[open] {
@@ -383,10 +384,22 @@ body {
     height: auto;
     border-radius: 8px;
     object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    touch-action: pan-y pinch-zoom;
+    will-change: transform;
+}
+
+.modal-captura-ampliada img.arrastando {
+    transition: none;
+}
+
+.modal-captura-ampliada img.retornando {
+    transition: transform 0.2s ease-out;
 }
 
 .modal-captura-ampliada[open] img {
-    animation: ampliar-captura 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: ampliar-captura 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 @keyframes ampliar-captura {
@@ -625,6 +638,10 @@ body {
 
     .modal-captura-ampliada[open] img {
         animation: none;
+    }
+
+    .modal-captura-ampliada img.retornando {
+        transition: none;
     }
 
     .tecnologia-card img {

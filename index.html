@@ -241,6 +241,15 @@
         const modalProjetoLinksSecao = document.getElementById('modalProjetoLinksSecao');
         let cardProjetoAtivo;
         let imagemCapturaAtiva;
+        let toqueInicioX = null;
+        let toqueInicioY = null;
+        let deslocamentoArrasteX = 0;
+        let arrastandoHorizontal = false;
+        let ignorarClickAte = 0;
+        const mousePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const limiteArrasteCaptura = 50;
+        const limiteInicioArraste = 10;
 
         
         const detalhesProjetos = {
@@ -295,7 +304,26 @@
 
         
 
+        function resetarArrasteCaptura(animarRetorno = false) {
+            toqueInicioX = null;
+            toqueInicioY = null;
+            deslocamentoArrasteX = 0;
+            arrastandoHorizontal = false;
+            modalCapturaAmpliadaImagem.classList.remove('arrastando');
+
+            if (animarRetorno && !reducedMotion.matches) {
+                modalCapturaAmpliadaImagem.classList.add('retornando');
+                modalCapturaAmpliadaImagem.style.transform = '';
+                return;
+            }
+
+            modalCapturaAmpliadaImagem.classList.remove('retornando');
+            modalCapturaAmpliadaImagem.style.transform = '';
+        }
+
         function ampliarCaptura(imagem) {
+            resetarArrasteCaptura();
+            ignorarClickAte = 0;
             imagemCapturaAtiva = imagem;
             modalCapturaAmpliadaImagem.src = imagem.src;
             modalCapturaAmpliadaImagem.alt = imagem.alt;
@@ -399,13 +427,101 @@
             }
         });
 
+        modalCapturaAmpliadaImagem.addEventListener('transitionend', () => {
+            modalCapturaAmpliadaImagem.classList.remove('retornando');
+        });
+
+        modalCapturaAmpliada.addEventListener('touchstart', (event) => {
+            if (event.touches.length !== 1 || event.target.closest('.modal-captura-ampliada-fechar')) {
+                resetarArrasteCaptura();
+                return;
+            }
+
+            if (modalProjetoGaleria.querySelectorAll('img').length < 2) {
+                resetarArrasteCaptura();
+                return;
+            }
+
+            const toque = event.touches[0];
+            toqueInicioX = toque.clientX;
+            toqueInicioY = toque.clientY;
+            deslocamentoArrasteX = 0;
+            arrastandoHorizontal = false;
+            ignorarClickAte = 0;
+            modalCapturaAmpliadaImagem.classList.remove('retornando');
+        }, { passive: true });
+
+        modalCapturaAmpliada.addEventListener('touchmove', (event) => {
+            if (toqueInicioX === null || toqueInicioY === null) {
+                return;
+            }
+
+            if (event.touches.length !== 1) {
+                resetarArrasteCaptura(true);
+                return;
+            }
+
+            const toque = event.touches[0];
+            const deltaX = toque.clientX - toqueInicioX;
+            const deltaY = toque.clientY - toqueInicioY;
+
+            if (!arrastandoHorizontal) {
+                if (Math.abs(deltaX) < limiteInicioArraste && Math.abs(deltaY) < limiteInicioArraste) {
+                    return;
+                }
+
+                if (Math.abs(deltaY) >= Math.abs(deltaX)) {
+                    resetarArrasteCaptura();
+                    return;
+                }
+
+                arrastandoHorizontal = true;
+                modalCapturaAmpliadaImagem.classList.add('arrastando');
+            }
+
+            event.preventDefault();
+            deslocamentoArrasteX = deltaX;
+            if (!reducedMotion.matches) {
+                modalCapturaAmpliadaImagem.style.transform = `translateX(${deltaX}px)`;
+            }
+        }, { passive: false });
+
+        modalCapturaAmpliada.addEventListener('touchend', () => {
+            if (!arrastandoHorizontal) {
+                resetarArrasteCaptura();
+                return;
+            }
+
+            ignorarClickAte = Date.now() + 400;
+            const deltaX = deslocamentoArrasteX;
+
+            if (Math.abs(deltaX) >= limiteArrasteCaptura) {
+                resetarArrasteCaptura();
+                navegarCaptura(deltaX < 0 ? 1 : -1);
+                return;
+            }
+
+            resetarArrasteCaptura(true);
+        }, { passive: true });
+
+        modalCapturaAmpliada.addEventListener('touchcancel', () => {
+            resetarArrasteCaptura(true);
+        }, { passive: true });
+
         modalCapturaAmpliada.addEventListener('click', (event) => {
+            if (Date.now() < ignorarClickAte) {
+                ignorarClickAte = 0;
+                return;
+            }
+
             if (event.target === modalCapturaAmpliada) {
                 modalCapturaAmpliada.close();
             }
         });
 
         modalCapturaAmpliada.addEventListener('close', () => {
+            resetarArrasteCaptura();
+            ignorarClickAte = 0;
             if (imagemCapturaAtiva) {
                 imagemCapturaAtiva.focus();
             }
@@ -437,8 +553,6 @@
             }
         });
 
-        const mousePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         if (mousePointer.matches && !reducedMotion.matches) {
             document.querySelectorAll('.tecnologia-card').forEach((card) => {
                 const icone = card.querySelector('img');
